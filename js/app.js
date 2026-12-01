@@ -732,7 +732,7 @@ import {
       function initApp() {
         initDynamicPWAManifest();
         requestScreenWakeLock();
-        const hadSavedState = loadAppState(state);
+        loadAppState(state);
 
         renderBeatDots();
         renderSubdivisionDots();
@@ -740,10 +740,6 @@ import {
         syncControlsWithState();
 
         rafId = requestAnimationFrame(visualRenderLoop);
-
-        if (hadSavedState && state.isPlaying) {
-          startMetronome(true);
-        }
       }
 
       if (document.readyState === 'loading') {
