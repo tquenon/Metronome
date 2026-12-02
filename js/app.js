@@ -11,6 +11,8 @@ import {
 
 import { dom } from './dom.js';
 
+import { getActivePattern } from './rhythm.js';
+
 	/**
      * ==========================================================================
      * FLASHBEAT — MOTEUR AUDIO WEB AUDIO API & SYNCHRONISATION SCÉNIQUE
@@ -90,19 +92,9 @@ import { dom } from './dom.js';
       /* ------------------------------------------------------------------------
          5. UTILITAIRES DE SIGNATURE RYTHMIQUE
          ------------------------------------------------------------------------ */
-      function getActivePattern() {
-        if (state.mode === 'custom') {
-          return state.customPattern.slice(0, state.customBeatsCount);
-        }
-        const arr = [];
-        for (let i = 0; i < state.presetBeats; i++) {
-          arr.push(i === 0 ? 'accent' : 'normal');
-        }
-        return arr;
-      }
 
       function renderBeatDots() {
-        const pattern = getActivePattern();
+        const pattern = getActivePattern(state);
         dom.beatDotsContainer.innerHTML = '';
         dom.beatDotsContainer.classList.toggle('compact', pattern.length > 8);
 
@@ -282,7 +274,7 @@ import { dom } from './dom.js';
        * Planifie le pas courant et avance les compteurs rythmiques
        */
       function scheduleNote(time) {
-        const pattern = getActivePattern();
+        const pattern = getActivePattern(state);
         const totalBeats = pattern.length;
 
         // Sécurité si la signature rythmique a été réduite en cours de lecture
@@ -675,8 +667,13 @@ import { dom } from './dom.js';
 
       window.addEventListener('orientationchange', handleViewportOrOrientationChange, { passive: true });
       window.addEventListener('resize', handleViewportOrOrientationChange, { passive: true });
-      window.addEventListener('beforeunload', saveAppState);
-      window.addEventListener('pagehide', saveAppState);
+      window.addEventListener('beforeunload', () => {
+		saveAppState(state);
+	  });
+
+	  window.addEventListener('pagehide', () => {
+		saveAppState(state);
+	  });
 
       if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
         window.screen.orientation.addEventListener('change', handleViewportOrOrientationChange);
