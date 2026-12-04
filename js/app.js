@@ -98,42 +98,63 @@ import {
       /* ------------------------------------------------------------------------
          5. UTILITAIRES DE SIGNATURE RYTHMIQUE
          ------------------------------------------------------------------------ */
+	// Préparer le motif : Cette fonction garantit que le tableau contient au moins 16 éléments.
+	function ensureCustomPatternLength() {
+		while (state.customPattern.length < 16) {
+			state.customPattern.push('normal');
+		}
+	}
+	
+	// Gérer les clics : Cette fonction s'occupe uniquement de l'interaction.
+	function handleCustomBeatClick(index) {
+		const order = ['accent', 'normal', 'mute'];
 
-      
+		const current = state.customPattern[index];
 
-      function renderPersoDrawer() {
-        dom.persoCountLabel.textContent = `${state.customBeatsCount} temps`;
-        dom.persoBeatsGrid.innerHTML = '';
+		const next = order[
+			(order.indexOf(current) + 1) % order.length
+		];
 
-        // Assurer que customPattern a toujours 16 entrées valides
-        while (state.customPattern.length < 16) {
-          state.customPattern.push('normal');
-        }
+		state.customPattern[index] = next;
 
-        for (let i = 0; i < state.customBeatsCount; i++) {
-          const beatState = state.customPattern[i];
-          const pill = document.createElement('button');
-          pill.type = 'button';
-          pill.className = 'perso-beat-pill';
-          pill.dataset.state = beatState;
-          const pillSpan = document.createElement('span');
-          pillSpan.textContent = String(i + 1);
-          pill.appendChild(pillSpan);
-          pill.title = `Temps ${i + 1} : cliquer pour changer l'accent`;
+		renderPersoDrawer();
+		renderBeatDots();
+		saveAppState(state);
+	}
+	
+	// Construire l'interface 
+    function renderPersoDrawer() {
+		dom.persoCountLabel.textContent =
+			`${state.customBeatsCount} temps`;
 
-          pill.addEventListener('click', () => {
-            const order = ['accent', 'normal', 'mute'];
-            const next = order[(order.indexOf(state.customPattern[i]) + 1) % order.length];
-            state.customPattern[i] = next;
-            renderPersoDrawer();
-            renderBeatDots();
-            saveAppState(state);
-          });
+		dom.persoBeatsGrid.innerHTML = '';
 
-          dom.persoBeatsGrid.appendChild(pill);
-        }
-      }
+		ensureCustomPatternLength();
 
+		for (let i = 0; i < state.customBeatsCount; i++) {
+			const beatState = state.customPattern[i];
+
+			const pill = document.createElement('button');
+
+			pill.type = 'button';
+			pill.className = 'perso-beat-pill';
+			pill.dataset.state = beatState;
+
+			const pillSpan = document.createElement('span');
+			pillSpan.textContent = String(i + 1);
+
+			pill.appendChild(pillSpan);
+
+			pill.title =
+				`Temps ${i + 1} : cliquer pour changer l'accent`;
+
+			pill.addEventListener('click', () => {
+				handleCustomBeatClick(i);
+			});
+
+			dom.persoBeatsGrid.appendChild(pill);
+		}
+	}
       
 
       /* ------------------------------------------------------------------------
