@@ -15,7 +15,8 @@ import { getActivePattern } from './rhythm.js';
 
 import {
     renderBeatDots,
-    renderSubdivisionDots
+    renderSubdivisionDots,
+    syncControlsWithState
 } from './render.js';
 
 	/**
@@ -133,35 +134,7 @@ import {
         }
       }
 
-      function syncControlsWithState() {
-        dom.bpmInput.value = String(state.bpm);
-        dom.bpmSlider.value = String(state.bpm);
-
-        dom.sigButtons.forEach((btn) => {
-          const isMatch = state.mode === 'preset' && Number(btn.dataset.beats) === state.presetBeats;
-          btn.classList.toggle('active', isMatch);
-        });
-        dom.btnPerso.classList.toggle('active', state.mode === 'custom');
-
-        dom.subButtons.forEach((btn) => {
-          btn.classList.toggle('active', Number(btn.dataset.sub) === state.subdivision);
-        });
-
-        dom.toggleBip.classList.toggle('active', state.bipOn);
-        dom.toggleBip.setAttribute('aria-pressed', String(state.bipOn));
-        dom.toggleBip.textContent = state.bipOn ? 'Bip ON' : 'Bip OFF';
-
-        dom.toggleCroche.classList.toggle('active', state.crocheOn);
-        dom.toggleCroche.setAttribute('aria-pressed', String(state.crocheOn));
-        dom.toggleCroche.textContent = state.crocheOn ? 'Croche ON' : 'Croche OFF';
-
-        dom.toggleHalo.classList.toggle('active', state.haloOn);
-        dom.toggleHalo.setAttribute('aria-pressed', String(state.haloOn));
-        dom.toggleHalo.textContent = state.haloOn ? 'Halo ON' : 'Halo OFF';
-
-        dom.measureIndicator.textContent = `MESURE #${state.measureNumber}`;
-        dom.centralPadNumber.textContent = String(state.currentBeatIndex + 1);
-      }
+      
 
       /* ------------------------------------------------------------------------
          6. MOTEUR AUDIO HAUTE PRÉCISION (WEB AUDIO API + LOOKAHEAD SCHEDULER)
