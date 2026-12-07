@@ -26,3 +26,14 @@ export function getActivePattern(state) {
 
     return pattern;
 }
+
+/**
+ * Complète le motif personnalisé jusqu'à 16 temps.
+ *
+ * Les nouveaux temps sont initialisés comme des temps normaux.
+ */
+export function ensureCustomPatternLength(state) {
+    while (state.customPattern.length < 16) {
+        state.customPattern.push('normal');
+    }
+}
