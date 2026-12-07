@@ -19,7 +19,8 @@ import {
 import {
     renderBeatDots,
     renderSubdivisionDots,
-    syncControlsWithState
+    syncControlsWithState,
+    renderPersoDrawer
 } from './render.js';
 
 	/**
@@ -115,43 +116,9 @@ import {
 
 		state.customPattern[index] = next;
 
-		renderPersoDrawer();
+		renderPersoDrawer(handleCustomBeatClick);
 		renderBeatDots();
 		saveAppState(state);
-	}
-	
-	// Construire l'interface 
-    function renderPersoDrawer() {
-		dom.persoCountLabel.textContent =
-			`${state.customBeatsCount} temps`;
-
-		dom.persoBeatsGrid.innerHTML = '';
-
-		ensureCustomPatternLength(state);
-
-		for (let i = 0; i < state.customBeatsCount; i++) {
-			const beatState = state.customPattern[i];
-
-			const pill = document.createElement('button');
-
-			pill.type = 'button';
-			pill.className = 'perso-beat-pill';
-			pill.dataset.state = beatState;
-
-			const pillSpan = document.createElement('span');
-			pillSpan.textContent = String(i + 1);
-
-			pill.appendChild(pillSpan);
-
-			pill.title =
-				`Temps ${i + 1} : cliquer pour changer l'accent`;
-
-			pill.addEventListener('click', () => {
-				handleCustomBeatClick(i);
-			});
-
-			dom.persoBeatsGrid.appendChild(pill);
-		}
 	}
       
 
@@ -554,7 +521,7 @@ import {
           dom.persoDrawer.classList.add('open');
         }
 
-        renderPersoDrawer();
+        renderPersoDrawer(handleCustomBeatClick);;
         renderBeatDots();
         saveAppState(state);
       });
@@ -565,7 +532,7 @@ import {
           if (scheduleBeatIndex >= state.customBeatsCount) {
             scheduleBeatIndex = 0;
           }
-          renderPersoDrawer();
+          renderPersoDrawer(handleCustomBeatClick);;
           renderBeatDots();
           saveAppState(state);
         }
@@ -574,7 +541,7 @@ import {
       dom.persoPlus.addEventListener('click', () => {
         if (state.customBeatsCount < 16) {
           state.customBeatsCount++;
-          renderPersoDrawer();
+          renderPersoDrawer(handleCustomBeatClick);;
           renderBeatDots();
           saveAppState(state);
         }
@@ -664,10 +631,10 @@ import {
         initDynamicPWAManifest();
         requestScreenWakeLock();
         loadAppState(state);
-
-        renderBeatDots();
+		ensureCustomPatternLength(state);
+		renderBeatDots();
         renderSubdivisionDots();
-        renderPersoDrawer();
+        renderPersoDrawer(handleCustomBeatClick);;
         syncControlsWithState();
 
         rafId = requestAnimationFrame(visualRenderLoop);
