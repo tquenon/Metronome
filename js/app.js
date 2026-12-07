@@ -342,32 +342,55 @@ import {
       /* ------------------------------------------------------------------------
          8. DÉMARRAGE / ARRÊT DU MÉTRONOME
          ------------------------------------------------------------------------ */
-      function resetVisualState() {
-        if (flashTimeoutId) clearTimeout(flashTimeoutId);
-        visualQueue.length = 0;
+    
+	function clearVisualDisplay() {
+		dom.measureIndicator.textContent = 'MESURE #0';
+		dom.centralPadNumber.textContent = '1';
 
-        state.measureNumber = 0;
-        state.currentBeatIndex = 0;
-        state.currentSubIndex = 0;
-        state.lastTickTimestamp = 0;
+		dom.centralPad.classList.remove(
+			'flash-red',
+			'flash-green',
+			'flash-mute'
+		);
 
-        dom.measureIndicator.textContent = 'MESURE #0';
-        dom.centralPadNumber.textContent = '1';
-        dom.centralPad.classList.remove('flash-red', 'flash-green', 'flash-mute');
-        dom.screenHalo.classList.remove('flash-red', 'flash-green');
+		dom.screenHalo.classList.remove(
+			'flash-red',
+			'flash-green'
+		);
 
-        const dots = dom.beatDotsContainer.children;
-        for (let i = 0; i < dots.length; i++) {
-          dots[i].classList.remove('active-red', 'active-green', 'active-mute');
-        }
+		const dots = dom.beatDotsContainer.children;
 
-        const subDots = dom.subdivisionPill.children;
-        for (let i = 0; i < subDots.length; i++) {
-          subDots[i].classList.remove('active');
-        }
-      }
+		for (let i = 0; i < dots.length; i++) {
+			dots[i].classList.remove(
+				'active-red',
+				'active-green',
+				'active-mute'
+			);
+		}
 
-      function startMetronome(resumeFromSaved = false) {
+		const subDots = dom.subdivisionPill.children;
+
+		for (let i = 0; i < subDots.length; i++) {
+			subDots[i].classList.remove('active');
+		}
+	}
+	
+	function resetVisualState() {
+		if (flashTimeoutId) {
+			clearTimeout(flashTimeoutId);
+		}
+
+		visualQueue.length = 0;
+
+		state.measureNumber = 0;
+		state.currentBeatIndex = 0;
+		state.currentSubIndex = 0;
+		state.lastTickTimestamp = 0;
+
+		clearVisualDisplay();
+	}
+
+    function startMetronome(resumeFromSaved = false) {
         ensureAudioContext();
         requestScreenWakeLock();
 
@@ -521,7 +544,7 @@ import {
           dom.persoDrawer.classList.add('open');
         }
 
-        renderPersoDrawer(handleCustomBeatClick);;
+        renderPersoDrawer(handleCustomBeatClick);
         renderBeatDots();
         saveAppState(state);
       });
@@ -532,7 +555,7 @@ import {
           if (scheduleBeatIndex >= state.customBeatsCount) {
             scheduleBeatIndex = 0;
           }
-          renderPersoDrawer(handleCustomBeatClick);;
+          renderPersoDrawer(handleCustomBeatClick);
           renderBeatDots();
           saveAppState(state);
         }
@@ -541,7 +564,7 @@ import {
       dom.persoPlus.addEventListener('click', () => {
         if (state.customBeatsCount < 16) {
           state.customBeatsCount++;
-          renderPersoDrawer(handleCustomBeatClick);;
+          renderPersoDrawer(handleCustomBeatClick);
           renderBeatDots();
           saveAppState(state);
         }
@@ -634,7 +657,7 @@ import {
 		ensureCustomPatternLength(state);
 		renderBeatDots();
         renderSubdivisionDots();
-        renderPersoDrawer(handleCustomBeatClick);;
+        renderPersoDrawer(handleCustomBeatClick);
         syncControlsWithState();
 
         rafId = requestAnimationFrame(visualRenderLoop);
