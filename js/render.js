@@ -94,3 +94,34 @@ export function syncControlsWithState() {
     dom.centralPadNumber.textContent =
         String(state.currentBeatIndex + 1);
 }
+
+export function renderPersoDrawer(onBeatClick) {
+    dom.persoCountLabel.textContent =
+        `${state.customBeatsCount} temps`;
+
+    dom.persoBeatsGrid.innerHTML = '';
+
+    for (let i = 0; i < state.customBeatsCount; i++) {
+        const beatState = state.customPattern[i];
+
+        const pill = document.createElement('button');
+
+        pill.type = 'button';
+        pill.className = 'perso-beat-pill';
+        pill.dataset.state = beatState;
+
+        const pillSpan = document.createElement('span');
+        pillSpan.textContent = String(i + 1);
+
+        pill.appendChild(pillSpan);
+
+        pill.title =
+            `Temps ${i + 1} : cliquer pour changer l'accent`;
+
+        pill.addEventListener('click', () => {
+            onBeatClick(i);
+        });
+
+        dom.persoBeatsGrid.appendChild(pill);
+    }
+}
