@@ -11,7 +11,10 @@ import {
 
 import { dom } from './dom.js';
 
-import { getActivePattern } from './rhythm.js';
+import {
+    getActivePattern,
+    ensureCustomPatternLength
+} from './rhythm.js';
 
 import {
     renderBeatDots,
@@ -98,12 +101,7 @@ import {
       /* ------------------------------------------------------------------------
          5. UTILITAIRES DE SIGNATURE RYTHMIQUE
          ------------------------------------------------------------------------ */
-	// Préparer le motif : Cette fonction garantit que le tableau contient au moins 16 éléments.
-	function ensureCustomPatternLength() {
-		while (state.customPattern.length < 16) {
-			state.customPattern.push('normal');
-		}
-	}
+
 	
 	// Gérer les clics : Cette fonction s'occupe uniquement de l'interaction.
 	function handleCustomBeatClick(index) {
@@ -129,7 +127,7 @@ import {
 
 		dom.persoBeatsGrid.innerHTML = '';
 
-		ensureCustomPatternLength();
+		ensureCustomPatternLength(state);
 
 		for (let i = 0; i < state.customBeatsCount; i++) {
 			const beatState = state.customPattern[i];
