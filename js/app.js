@@ -22,7 +22,8 @@ import {
     syncControlsWithState,
     renderPersoDrawer,
     clearVisualDisplay,
-    renderActiveBeat
+    renderActiveBeat,
+    renderActiveSubdivision
 } from './render.js';
 
 	/**
@@ -278,13 +279,7 @@ import {
 
         renderActiveBeat(measure, beatIndex, beatType);
 
-        // Mise à jour des pastilles de subdivisions
-        if (subdivisionCount > 1 && !dom.subdivisionPill.classList.contains('hidden')) {
-          const subDots = dom.subdivisionPill.children;
-          for (let i = 0; i < subDots.length; i++) {
-            subDots[i].classList.toggle('active', i === subIndex);
-          }
-        }
+        renderActiveSubdivision(subIndex, subdivisionCount);
 
         // Si temps principal (subIndex === 0), déclenchement du flash Pad Central + Halo
         if (subIndex === 0) {
