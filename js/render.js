@@ -189,3 +189,22 @@ export function renderActiveBeat(measure, beatIndex, beatType) {
         }
     }
 }
+
+/**
+ * Met en évidence la subdivision active.
+ */
+export function renderActiveSubdivision(subIndex, subdivisionCount) {
+    if (
+        subdivisionCount > 1 &&
+        !dom.subdivisionPill.classList.contains('hidden')
+    ) {
+        const subDots = dom.subdivisionPill.children;
+
+        for (let i = 0; i < subDots.length; i++) {
+            subDots[i].classList.toggle(
+                'active',
+                i === subIndex
+            );
+        }
+    }
+}
