@@ -118,28 +118,32 @@
 
     /* Zone principale adaptable (Portrait : colonne / Paysage : 55% gauche / 45% droite) */
     main {
-      flex: 1 1 auto;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      gap: 8px;
-      padding-top: 6px;
+		flex: 1 1 auto;
+		min-height: 0;
+	  
+		display: flex;
+		flex-direction: column;
+	  
+		justify-content: flex-start;
+		gap: 8px;
+		padding-top: 6px;
+	  
+		overflow: hidden;
     }
 
     /* ==========================================================================
        ZONE VISUELLE (MESURE, PASTILLES DE TEMPS, PAD CENTRAL, SUBDIVISIONS)
        ========================================================================== */
     #visual-stage {
-		flex: 1 1 auto;
-		min-height: 280px;
+		flex: 0 0 42%;
+		min-height: 0;
 
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
 
-		gap: clamp(8px, 1.8vh, 16px);
+		gap: clamp(6px, 1.2vh, 12px);
 		padding: 4px 0;
 	}
 
@@ -349,7 +353,7 @@
        ZONE DE CONTRÔLES (PANNEAU BAS EN PORTRAIT / 45% DROITE EN PAYSAGE)
        ========================================================================== */
     #controls-panel {
-		flex: 0 1 auto;
+		flex: 1 1 0;
 		min-height: 0;
 
 		overflow-y: auto;
