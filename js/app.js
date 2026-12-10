@@ -327,6 +327,7 @@ import {
 	function resetVisualState() {
 		if (flashTimeoutId) {
 			clearTimeout(flashTimeoutId);
+			flashTimeoutId = null;
 		}
 
 		visualQueue.length = 0;
