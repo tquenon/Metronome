@@ -28,6 +28,8 @@ import {
     clearBeatFlash
 } from './render.js';
 
+import { scheduleAudioClick } from './audio.js';
+
 	/**
      * ==========================================================================
      * FLASHBEAT — MOTEUR AUDIO WEB AUDIO API & SYNCHRONISATION SCÉNIQUE
@@ -155,59 +157,6 @@ import {
         }
       }
 
-      /**
-       * Synthétise une impulsion percussive ultra-nette sans latence ni fichier externe
-       */
-      function scheduleAudioClick(time, isMainBeat, beatType, subIndex) {
-        if (!audioCtx) return;
-
-        // Temps principal (subIndex === 0)
-        if (isMainBeat) {
-          if (!state.bipOn || beatType === 'mute') return;
-
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-
-          // Fréquence : 1320 Hz (accentué rouge) vs 880 Hz (normal vert)
-          const freq = beatType === 'accent' ? 1320 : 880;
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, time);
-          osc.frequency.exponentialRampToValueAtTime(freq * 0.55, time + 0.045);
-
-          gain.gain.setValueAtTime(0.001, time);
-          gain.gain.linearRampToValueAtTime(beatType === 'accent' ? 0.9 : 0.65, time + 0.003);
-          gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.055);
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-
-          osc.start(time);
-          osc.stop(time + 0.06);
-        } else {
-          // Subdivision (croche / double-croche)
-          if (!state.crocheOn) return;
-
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-
-          // Légère différence de timbre sur le contretemps ("et") vs doubles intermédiaires
-          const isAndBeat = (state.subdivision === 4 && subIndex === 2) || state.subdivision === 2;
-          const freq = isAndBeat ? 660 : 560;
-
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, time);
-
-          gain.gain.setValueAtTime(0.001, time);
-          gain.gain.linearRampToValueAtTime(0.38, time + 0.002);
-          gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.035);
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-
-          osc.start(time);
-          osc.stop(time + 0.04);
-        }
-      }
 
       /**
        * Planifie le pas courant et avance les compteurs rythmiques
@@ -228,7 +177,14 @@ import {
         const isMainBeat = scheduleSubIndex === 0;
 
         // 1. Planification Audio exacte
-        scheduleAudioClick(time, isMainBeat, beatType, scheduleSubIndex);
+        scheduleAudioClick(
+			audioCtx,
+			time,
+			isMainBeat,
+			beatType,
+			scheduleSubIndex,
+			state
+		);
 
         // 2. Empilement dans la file visuelle avec horodatage audio exact
         visualQueue.push({
