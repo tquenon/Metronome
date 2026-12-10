@@ -13,7 +13,7 @@ export const state = {
     crocheOn: true,
     haloOn: true,
 
-    // Compteurs temps réel & horodatage pour continuité lors de rotation
+    // Compteurs rythmiques courants
     measureNumber: 0,
     currentBeatIndex: 0, // 0-indexed
     currentSubIndex: 0
