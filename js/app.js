@@ -234,9 +234,6 @@ import { scheduleAudioClick } from './audio.js';
         state.measureNumber = measure;
         state.currentBeatIndex = beatIndex;
         state.currentSubIndex = subIndex;
-        if (subIndex === 0) {
-			state.lastTickTimestamp = Date.now();
-        }
 
 		// Actualise le compteur de mesure et met en évidence le temps actif.
         renderActiveBeat(measure, beatIndex, beatType);
@@ -295,7 +292,6 @@ import { scheduleAudioClick } from './audio.js';
 		state.measureNumber = 0;
 		state.currentBeatIndex = 0;
 		state.currentSubIndex = 0;
-		state.lastTickTimestamp = 0;
 
 		clearVisualDisplay();
 	}
@@ -322,7 +318,6 @@ import { scheduleAudioClick } from './audio.js';
 			state.currentBeatIndex = 0;
 			state.currentSubIndex = 0;
         }
-        state.lastTickTimestamp = Date.now();
         visualQueue.length = 0;
 
         nextNoteTime = audioCtx.currentTime + 0.03;
