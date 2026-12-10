@@ -134,16 +134,7 @@ export function clearVisualDisplay() {
     dom.measureIndicator.textContent = 'MESURE #0';
     dom.centralPadNumber.textContent = '1';
 
-    dom.centralPad.classList.remove(
-        'flash-red',
-        'flash-green',
-        'flash-mute'
-    );
-
-    dom.screenHalo.classList.remove(
-        'flash-red',
-        'flash-green'
-    );
+    clearBeatFlash();
 
     const dots = dom.beatDotsContainer.children;
 
@@ -207,4 +198,51 @@ export function renderActiveSubdivision(subIndex, subdivisionCount) {
             );
         }
     }
+}
+
+/**
+ * Déclenche le flash visuel du temps courant.
+ */
+export function renderBeatFlash(beatIndex, beatType, haloOn) {
+    dom.centralPadNumber.textContent = String(beatIndex + 1);
+
+    // Nettoyer les classes précédentes
+    clearBeatFlash();
+
+    // Forcer le redémarrage de l'animation CSS
+    void dom.centralPad.offsetWidth;
+
+    if (beatType === 'accent') {
+        dom.centralPad.classList.add('flash-red');
+
+        if (haloOn) {
+            dom.screenHalo.classList.add('flash-red');
+        }
+
+    } else if (beatType === 'normal') {
+        dom.centralPad.classList.add('flash-green');
+
+        if (haloOn) {
+            dom.screenHalo.classList.add('flash-green');
+        }
+
+    } else {
+        dom.centralPad.classList.add('flash-mute');
+    }
+}
+
+/**
+ * Supprime les effets visuels du pad et du halo.
+ */
+export function clearBeatFlash() {
+    dom.centralPad.classList.remove(
+        'flash-red',
+        'flash-green',
+        'flash-mute'
+    );
+
+    dom.screenHalo.classList.remove(
+        'flash-red',
+        'flash-green'
+    );
 }
