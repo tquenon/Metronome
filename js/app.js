@@ -30,86 +30,90 @@ import {
 
 import { scheduleAudioClick } from './audio.js';
 
-	/**
-     * ==========================================================================
-     * FLASHBEAT — MOTEUR AUDIO WEB AUDIO API & SYNCHRONISATION SCÉNIQUE
-     * ==========================================================================
-     */
-    (() => {
+/**
+ * ==========================================================================
+ * FLASHBEAT — MOTEUR AUDIO WEB AUDIO API & SYNCHRONISATION SCÉNIQUE
+ * ==========================================================================
+ */
+	 
+(() => {
       'use strict';
 
 
-      /* ------------------------------------------------------------------------
-         1. MANIFESTE PWA DYNAMIQUE (DATA URI)
-         ------------------------------------------------------------------------ */
-      function initDynamicPWAManifest() {
+    /* ------------------------------------------------------------------------
+     * 1. MANIFESTE PWA DYNAMIQUE (DATA URI)
+     * ------------------------------------------------------------------------ */
+    
+	function initDynamicPWAManifest() {
         try {
-          const manifestEl = document.getElementById('pwa-manifest');
-          if (!manifestEl) return;
-          const manifest = {
-            name: 'FlashBeat — Métronome Visuel',
-            short_name: 'FlashBeat',
-            start_url: '.',
-            display: 'standalone',
-            background_color: '#0B0E14',
-            theme_color: '#0B0E14',
-            orientation: 'any',
-            icons: [
-              {
-                src: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#0B0E14"/><circle cx="96" cy="96" r="64" fill="#00E676"/><text x="96" y="118" font-family="sans-serif" font-weight="900" font-size="76" text-anchor="middle" fill="#0B0E14">1</text></svg>'),
-                sizes: '192x192',
-                type: 'image/svg+xml'
-              }
-            ]
-          };
-          manifestEl.setAttribute('href', 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest)));
+			const manifestEl = document.getElementById('pwa-manifest');
+            if (!manifestEl) return;
+            const manifest = {
+				name: 'FlashBeat — Métronome Visuel',
+				short_name: 'FlashBeat',
+				start_url: '.',
+				display: 'standalone',
+				background_color: '#0B0E14',
+				theme_color: '#0B0E14',
+				orientation: 'any',
+				icons: [
+					{
+						src: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#0B0E14"/><circle cx="96" cy="96" r="64" fill="#00E676"/><text x="96" y="118" font-family="sans-serif" font-weight="900" font-size="76" text-anchor="middle" fill="#0B0E14">1</text></svg>'),
+						sizes: '192x192',
+						type: 'image/svg+xml'
+					}
+				]
+			};
+			manifestEl.setAttribute('href', 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest)));
         } catch (err) {
-          // Ignorer si l'environnement restreint le manifeste
+			// Ignorer si l'environnement restreint le manifeste
         }
-      }
+    }
 
-      /* ------------------------------------------------------------------------
-         2. VERROUILLAGE D'ÉCRAN PERMANENT ANDROID (SCREEN WAKE LOCK API)
-         ------------------------------------------------------------------------ */
-      let wakeLockSentinel = null;
 
-      async function requestScreenWakeLock() {
+    /* ------------------------------------------------------------------------
+     * 2. VERROUILLAGE D'ÉCRAN PERMANENT ANDROID (SCREEN WAKE LOCK API)
+     * ------------------------------------------------------------------------ */
+    
+	let wakeLockSentinel = null;
+
+    async function requestScreenWakeLock() {
         try {
-          if (!('wakeLock' in navigator)) return;
-          if (wakeLockSentinel !== null && !wakeLockSentinel.released) return;
-          wakeLockSentinel = await navigator.wakeLock.request('screen');
-          wakeLockSentinel.addEventListener('release', () => {
-            wakeLockSentinel = null;
-          });
+			if (!('wakeLock' in navigator)) return;
+			if (wakeLockSentinel !== null && !wakeLockSentinel.released) return;
+			wakeLockSentinel = await navigator.wakeLock.request('screen');
+			wakeLockSentinel.addEventListener('release', () => {
+				wakeLockSentinel = null;
+			});
         } catch (err) {
-          // Autorisation refusée ou non supportée dans cet environnement
+			// Autorisation refusée ou non supportée dans cet environnement
         }
-      }
+    }
 
-      async function releaseScreenWakeLock() {
+    async function releaseScreenWakeLock() {
         try {
-          if (wakeLockSentinel !== null) {
-            await wakeLockSentinel.release();
-            wakeLockSentinel = null;
-          }
+			if (wakeLockSentinel !== null) {
+				await wakeLockSentinel.release();
+				wakeLockSentinel = null;
+			}
         } catch (err) {
-          wakeLockSentinel = null;
+			wakeLockSentinel = null;
         }
-      }
+    }
 
-      document.addEventListener('visibilitychange', () => {
+    document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
-          requestScreenWakeLock();
-          if (state.isPlaying) {
-            ensureAudioContext();
-          }
-        }
-      });
+			requestScreenWakeLock();
+			if (state.isPlaying) {
+				ensureAudioContext();
+			}
+			}
+    });
 
-      /* ------------------------------------------------------------------------
-         5. UTILITAIRES DE SIGNATURE RYTHMIQUE
-         ------------------------------------------------------------------------ */
 
+    /* ------------------------------------------------------------------------
+     * 3. UTILITAIRES DE SIGNATURE RYTHMIQUE
+     * ------------------------------------------------------------------------ */
 	
 	// Gérer les clics : Cette fonction s'occupe uniquement de l'interaction.
 	function handleCustomBeatClick(index) {
@@ -129,48 +133,47 @@ import { scheduleAudioClick } from './audio.js';
 	}
       
 
-      /* ------------------------------------------------------------------------
-         6. MOTEUR AUDIO HAUTE PRÉCISION (WEB AUDIO API + LOOKAHEAD SCHEDULER)
-         ------------------------------------------------------------------------ */
-      let audioCtx = null;
-      let schedulerTimerId = null;
-      let nextNoteTime = 0.0;
-      let scheduleBeatIndex = 0;
-      let scheduleSubIndex = 0;
-      let scheduleMeasure = 0;
+    /* ------------------------------------------------------------------------
+     * 4. MOTEUR TEMPOREL (WEB AUDIO API + LOOKAHEAD SCHEDULER)
+     * ------------------------------------------------------------------------ */
+    
+	let audioCtx = null;
+    let schedulerTimerId = null;
+    let nextNoteTime = 0.0;
+    let scheduleBeatIndex = 0;
+    let scheduleSubIndex = 0;
+    let scheduleMeasure = 0;
 
-      // File d'événements visuels synchronisés sur audioCtx.currentTime
-      const visualQueue = [];
-      let flashTimeoutId = null;
-      let rafId = null;
+    // File d'événements visuels synchronisés sur audioCtx.currentTime
+    const visualQueue = [];
+    let flashTimeoutId = null;
 
-      const LOOKAHEAD_MS = 20.0;       // Intervalle de vérification (20 ms)
-      const SCHEDULE_AHEAD_SEC = 0.1;  // Fenêtre d'anticipation audio (100 ms)
+    const LOOKAHEAD_MS = 20.0;       // Intervalle de vérification (20 ms)
+    const SCHEDULE_AHEAD_SEC = 0.1;  // Fenêtre d'anticipation audio (100 ms)
 
-      function ensureAudioContext() {
+    function ensureAudioContext() {
         if (!audioCtx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          audioCtx = new AudioContextClass();
+			const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+			audioCtx = new AudioContextClass();
         }
         if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
+			audioCtx.resume();
         }
-      }
+    }
 
-
-      /**
-       * Planifie le pas courant et avance les compteurs rythmiques
-       */
-      function scheduleNote(time) {
+    /**
+     * Planifie le pas courant et avance les compteurs rythmiques
+     */
+    function scheduleNote(time) {
         const pattern = getActivePattern(state);
         const totalBeats = pattern.length;
 
         // Sécurité si la signature rythmique a été réduite en cours de lecture
         if (scheduleBeatIndex >= totalBeats) {
-          scheduleBeatIndex = 0;
+			scheduleBeatIndex = 0;
         }
         if (scheduleSubIndex >= state.subdivision) {
-          scheduleSubIndex = 0;
+			scheduleSubIndex = 0;
         }
 
         const beatType = pattern[scheduleBeatIndex];
@@ -188,12 +191,12 @@ import { scheduleAudioClick } from './audio.js';
 
         // 2. Empilement dans la file visuelle avec horodatage audio exact
         visualQueue.push({
-          time,
-          measure: scheduleMeasure,
-          beatIndex: scheduleBeatIndex,
-          beatType,
-          subIndex: scheduleSubIndex,
-          subdivisionCount: state.subdivision
+			time,
+			measure: scheduleMeasure,
+			beatIndex: scheduleBeatIndex,
+			beatType,
+			subIndex: scheduleSubIndex,
+			subdivisionCount: state.subdivision
         });
 
         // 3. Avancement temporel précis
@@ -203,35 +206,36 @@ import { scheduleAudioClick } from './audio.js';
 
         scheduleSubIndex++;
         if (scheduleSubIndex >= state.subdivision) {
-          scheduleSubIndex = 0;
-          scheduleBeatIndex++;
-          if (scheduleBeatIndex >= totalBeats) {
-            scheduleBeatIndex = 0;
-            scheduleMeasure++;
-          }
+			scheduleSubIndex = 0;
+			scheduleBeatIndex++;
+			if (scheduleBeatIndex >= totalBeats) {
+				scheduleBeatIndex = 0;
+				scheduleMeasure++;
+			}
         }
-      }
+    }
 
-      function schedulerLoop() {
+    function schedulerLoop() {
         if (!state.isPlaying || !audioCtx) return;
         while (nextNoteTime < audioCtx.currentTime + SCHEDULE_AHEAD_SEC) {
-          scheduleNote(nextNoteTime);
+			scheduleNote(nextNoteTime);
         }
-      }
+    }
 
-      /* ------------------------------------------------------------------------
-         7. BOUCLE DE RENDU VISUEL SYNCHRONISÉE (REQUESTANIMATIONFRAME)
-         ------------------------------------------------------------------------ */
+
+    /* ------------------------------------------------------------------------
+     * 5. BOUCLE DE RENDU VISUEL SYNCHRONISÉE (REQUESTANIMATIONFRAME)
+     * ------------------------------------------------------------------------ */
     
 	function triggerVisualStep(event) {
         const { measure, beatIndex, beatType, subIndex, subdivisionCount } = event;
 
-        // Mise à jour de l'état courant et sauvegarde continue à chaque temps
+        // Synchroniser l'état courant avec l'événement visuel
         state.measureNumber = measure;
         state.currentBeatIndex = beatIndex;
         state.currentSubIndex = subIndex;
         if (subIndex === 0) {
-          state.lastTickTimestamp = Date.now();
+			state.lastTickTimestamp = Date.now();
         }
 
 		// Actualise le compteur de mesure et met en évidence le temps actif.
@@ -264,20 +268,21 @@ import { scheduleAudioClick } from './audio.js';
 		}
     }
 
-      function visualRenderLoop() {
+    function visualRenderLoop() {
         if (state.isPlaying && audioCtx) {
-          const currentTime = audioCtx.currentTime;
-          while (visualQueue.length > 0 && visualQueue[0].time <= currentTime) {
-            const event = visualQueue.shift();
-            triggerVisualStep(event);
-          }
+			const currentTime = audioCtx.currentTime;
+			while (visualQueue.length > 0 && visualQueue[0].time <= currentTime) {
+				const event = visualQueue.shift();
+				triggerVisualStep(event);
+			}
         }
-        rafId = requestAnimationFrame(visualRenderLoop);
-      }
+        requestAnimationFrame(visualRenderLoop);
+    }
 
-      /* ------------------------------------------------------------------------
-         8. DÉMARRAGE / ARRÊT DU MÉTRONOME
-         ------------------------------------------------------------------------ */
+
+    /* ------------------------------------------------------------------------
+     * 6. DÉMARRAGE / ARRÊT DU MÉTRONOME
+     * ------------------------------------------------------------------------ */
 	
 	function resetVisualState() {
 		if (flashTimeoutId) {
@@ -300,22 +305,22 @@ import { scheduleAudioClick } from './audio.js';
         requestScreenWakeLock();
 
         if (schedulerTimerId) {
-          clearInterval(schedulerTimerId);
-          schedulerTimerId = null;
+			clearInterval(schedulerTimerId);
+			schedulerTimerId = null;
         }
 
         state.isPlaying = true;
         if (resumeFromSaved) {
-          scheduleMeasure = state.measureNumber;
-          scheduleBeatIndex = state.currentBeatIndex;
-          scheduleSubIndex = 0;
+			scheduleMeasure = state.measureNumber;
+			scheduleBeatIndex = state.currentBeatIndex;
+			scheduleSubIndex = 0;
         } else {
-          scheduleMeasure = 0;
-          scheduleBeatIndex = 0;
-          scheduleSubIndex = 0;
-          state.measureNumber = 0;
-          state.currentBeatIndex = 0;
-          state.currentSubIndex = 0;
+			scheduleMeasure = 0;
+			scheduleBeatIndex = 0;
+			scheduleSubIndex = 0;
+			state.measureNumber = 0;
+			state.currentBeatIndex = 0;
+			state.currentSubIndex = 0;
         }
         state.lastTickTimestamp = Date.now();
         visualQueue.length = 0;
@@ -328,115 +333,117 @@ import { scheduleAudioClick } from './audio.js';
         saveAppState(state);
         schedulerLoop();
         schedulerTimerId = setInterval(schedulerLoop, LOOKAHEAD_MS);
-      }
+    }
 
-      function stopMetronome() {
+    function stopMetronome() {
         state.isPlaying = false;
         if (schedulerTimerId) {
-          clearInterval(schedulerTimerId);
-          schedulerTimerId = null;
+			clearInterval(schedulerTimerId);
+			schedulerTimerId = null;
         }
         releaseScreenWakeLock();
         dom.btnTogglePlay.textContent = 'DÉMARRER';
         dom.btnTogglePlay.classList.remove('playing');
         resetVisualState();
         saveAppState(state);
-      }
+    }
 
-      /* ------------------------------------------------------------------------
-         9. GESTION DES CONTRÔLES UTILISATEUR
-         ------------------------------------------------------------------------ */
-      function setBpm(newBpm) {
-        const clamped = Math.min(MAX_BPM, Math.max(MIN_BPM, Math.round(Number(newBpm) || MIN_BPM)));
-        state.bpm = clamped;
-        dom.bpmInput.value = String(clamped);
-        dom.bpmSlider.value = String(clamped);
-        saveAppState(state);
-      }
 
-      // Boutons -5, -1, +1, +5
-      dom.btnMinus5.addEventListener('click', () => setBpm(state.bpm - 5));
-      dom.btnMinus1.addEventListener('click', () => setBpm(state.bpm - 1));
-      dom.btnPlus1.addEventListener('click', () => setBpm(state.bpm + 1));
-      dom.btnPlus5.addEventListener('click', () => setBpm(state.bpm + 5));
+    /* ------------------------------------------------------------------------
+     * 7. GESTION DES CONTRÔLES UTILISATEUR
+     * ------------------------------------------------------------------------ */
+    
+	function setBpm(newBpm) {
+		const clamped = Math.min(MAX_BPM, Math.max(MIN_BPM, Math.round(Number(newBpm) || MIN_BPM)));
+		state.bpm = clamped;
+		dom.bpmInput.value = String(clamped);
+		dom.bpmSlider.value = String(clamped);
+		saveAppState(state);
+    }
 
-      // Saisie directe BPM
-      dom.bpmInput.addEventListener('change', () => setBpm(dom.bpmInput.value));
-      dom.bpmInput.addEventListener('blur', () => setBpm(dom.bpmInput.value));
-      dom.bpmInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          setBpm(dom.bpmInput.value);
-          dom.bpmInput.blur();
-        }
-      });
+    // Boutons -5, -1, +1, +5
+    dom.btnMinus5.addEventListener('click', () => setBpm(state.bpm - 5));
+    dom.btnMinus1.addEventListener('click', () => setBpm(state.bpm - 1));
+    dom.btnPlus1.addEventListener('click', () => setBpm(state.bpm + 1));
+    dom.btnPlus5.addEventListener('click', () => setBpm(state.bpm + 5));
 
-      // Slider BPM
-      dom.bpmSlider.addEventListener('input', (e) => setBpm(e.target.value));
+    // Saisie directe BPM
+    dom.bpmInput.addEventListener('change', () => setBpm(dom.bpmInput.value));
+    dom.bpmInput.addEventListener('blur', () => setBpm(dom.bpmInput.value));
+    dom.bpmInput.addEventListener('keydown', (e) => {
+		if (e.key === 'Enter') {
+			setBpm(dom.bpmInput.value);
+			dom.bpmInput.blur();
+		}
+    });
 
-      // Tap Tempo (moyenne glissante des 4 derniers intervalles)
-      let tapTimestamps = [];
-      dom.btnTap.addEventListener('click', () => {
+    // Slider BPM
+    dom.bpmSlider.addEventListener('input', (e) => setBpm(e.target.value));
+
+    // Tap Tempo (moyenne glissante des 4 derniers intervalles)
+    let tapTimestamps = [];
+    dom.btnTap.addEventListener('click', () => {
         const now = performance.now();
         if (tapTimestamps.length > 0 && now - tapTimestamps[tapTimestamps.length - 1] > 2200) {
-          tapTimestamps = [];
+			tapTimestamps = [];
         }
         tapTimestamps.push(now);
         if (tapTimestamps.length > 5) {
-          tapTimestamps.shift();
+			tapTimestamps.shift();
         }
 
         dom.btnTap.classList.add('tapped');
         setTimeout(() => dom.btnTap.classList.remove('tapped'), 120);
 
         if (tapTimestamps.length >= 2) {
-          let totalInterval = 0;
-          for (let i = 1; i < tapTimestamps.length; i++) {
-            totalInterval += tapTimestamps[i] - tapTimestamps[i - 1];
-          }
-          const avgIntervalMs = totalInterval / (tapTimestamps.length - 1);
-          const calculatedBpm = Math.round(60000 / avgIntervalMs);
-          setBpm(calculatedBpm);
+			let totalInterval = 0;
+			for (let i = 1; i < tapTimestamps.length; i++) {
+				totalInterval += tapTimestamps[i] - tapTimestamps[i - 1];
+			}
+			const avgIntervalMs = totalInterval / (tapTimestamps.length - 1);
+			const calculatedBpm = Math.round(60000 / avgIntervalMs);
+			setBpm(calculatedBpm);
         }
-      });
+    });
 
-      // Bouton Démarrer / Arrêter
-      dom.btnTogglePlay.addEventListener('click', () => {
+    // Bouton Démarrer / Arrêter
+    dom.btnTogglePlay.addEventListener('click', () => {
         if (state.isPlaying) {
-          stopMetronome();
+			stopMetronome();
         } else {
           startMetronome();
         }
-      });
+    });
 
-      // Barre espace pour démarrer/arrêter facilement
-      window.addEventListener('keydown', (e) => {
+    // Barre espace pour démarrer/arrêter facilement
+    window.addEventListener('keydown', (e) => {
         if (e.code === 'Space' && document.activeElement !== dom.bpmInput) {
-          e.preventDefault();
-          dom.btnTogglePlay.click();
+			e.preventDefault();
+			dom.btnTogglePlay.click();
         }
-      });
+    });
 
-      // Signatures Rythmiques (2/4, 3/4, 4/4, 5/4)
-      dom.sigButtons.forEach((btn) => {
+    // Signatures Rythmiques (2/4, 3/4, 4/4, 5/4)
+    dom.sigButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
-          state.mode = 'preset';
-          state.presetBeats = Number(btn.dataset.beats);
+			state.mode = 'preset';
+			state.presetBeats = Number(btn.dataset.beats);
 
-          dom.sigButtons.forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          dom.btnPerso.classList.remove('active');
-          dom.persoDrawer.classList.remove('open');
+			dom.sigButtons.forEach((b) => b.classList.remove('active'));
+			btn.classList.add('active');
+			dom.btnPerso.classList.remove('active');
+			dom.persoDrawer.classList.remove('open');
 
-          if (scheduleBeatIndex >= state.presetBeats) {
-            scheduleBeatIndex = 0;
-          }
-          renderBeatDots();
-          saveAppState(state);
+			if (scheduleBeatIndex >= state.presetBeats) {
+				scheduleBeatIndex = 0;
+			}
+			renderBeatDots();
+			saveAppState(state);
         });
-      });
+    });
 
-      // Bouton Perso & Tiroir personnalisé (1 à 16 temps)
-      dom.btnPerso.addEventListener('click', () => {
+    // Bouton Perso & Tiroir personnalisé (1 à 16 temps)
+    dom.btnPerso.addEventListener('click', () => {
         const wasCustom = state.mode === 'custom';
         state.mode = 'custom';
 
@@ -444,118 +451,120 @@ import { scheduleAudioClick } from './audio.js';
         dom.btnPerso.classList.add('active');
 
         if (wasCustom) {
-          dom.persoDrawer.classList.toggle('open');
+			dom.persoDrawer.classList.toggle('open');
         } else {
-          dom.persoDrawer.classList.add('open');
+			dom.persoDrawer.classList.add('open');
         }
 
         renderPersoDrawer(handleCustomBeatClick);
         renderBeatDots();
         saveAppState(state);
-      });
+    });
 
-      dom.persoMinus.addEventListener('click', () => {
+    dom.persoMinus.addEventListener('click', () => {
         if (state.customBeatsCount > 1) {
-          state.customBeatsCount--;
-          if (scheduleBeatIndex >= state.customBeatsCount) {
-            scheduleBeatIndex = 0;
-          }
-          renderPersoDrawer(handleCustomBeatClick);
-          renderBeatDots();
-          saveAppState(state);
+			state.customBeatsCount--;
+			if (scheduleBeatIndex >= state.customBeatsCount) {
+				scheduleBeatIndex = 0;
+			}
+			renderPersoDrawer(handleCustomBeatClick);
+			renderBeatDots();
+			saveAppState(state);
         }
-      });
+    });
 
-      dom.persoPlus.addEventListener('click', () => {
+    dom.persoPlus.addEventListener('click', () => {
         if (state.customBeatsCount < 16) {
-          state.customBeatsCount++;
-          renderPersoDrawer(handleCustomBeatClick);
-          renderBeatDots();
-          saveAppState(state);
+			state.customBeatsCount++;
+			renderPersoDrawer(handleCustomBeatClick);
+			renderBeatDots();
+			saveAppState(state);
         }
-      });
+    });
 
-      // Subdivisions (Noires = 1, Croches = 2, Doubles = 4)
-      dom.subButtons.forEach((btn) => {
+    // Subdivisions (Noires = 1, Croches = 2, Doubles = 4)
+    dom.subButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
-          state.subdivision = Number(btn.dataset.sub);
-          scheduleSubIndex = 0;
+			state.subdivision = Number(btn.dataset.sub);
+			scheduleSubIndex = 0;
 
-          dom.subButtons.forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          renderSubdivisionDots();
-          saveAppState(state);
+			dom.subButtons.forEach((b) => b.classList.remove('active'));
+			btn.classList.add('active');
+			renderSubdivisionDots();
+			saveAppState(state);
         });
-      });
+    });
 
-      // Bascules Audio & Visuelles (Bip ON, Croche ON, Halo ON)
-      dom.toggleBip.addEventListener('click', () => {
+    // Bascules Audio & Visuelles (Bip ON, Croche ON, Halo ON)
+    dom.toggleBip.addEventListener('click', () => {
         state.bipOn = !state.bipOn;
         dom.toggleBip.classList.toggle('active', state.bipOn);
         dom.toggleBip.setAttribute('aria-pressed', String(state.bipOn));
         dom.toggleBip.textContent = state.bipOn ? 'Bip ON' : 'Bip OFF';
         saveAppState(state);
-      });
+    });
 
-      dom.toggleCroche.addEventListener('click', () => {
+    dom.toggleCroche.addEventListener('click', () => {
         state.crocheOn = !state.crocheOn;
         dom.toggleCroche.classList.toggle('active', state.crocheOn);
         dom.toggleCroche.setAttribute('aria-pressed', String(state.crocheOn));
         dom.toggleCroche.textContent = state.crocheOn ? 'Croche ON' : 'Croche OFF';
         saveAppState(state);
-      });
+    });
 
-      dom.toggleHalo.addEventListener('click', () => {
+    dom.toggleHalo.addEventListener('click', () => {
         state.haloOn = !state.haloOn;
         dom.toggleHalo.classList.toggle('active', state.haloOn);
         dom.toggleHalo.setAttribute('aria-pressed', String(state.haloOn));
         dom.toggleHalo.textContent = state.haloOn ? 'Halo ON' : 'Halo OFF';
         if (!state.haloOn) {
-          dom.screenHalo.classList.remove('flash-red', 'flash-green');
+			dom.screenHalo.classList.remove('flash-red', 'flash-green');
         }
         saveAppState(state);
-      });
+    });
 
-      /* ------------------------------------------------------------------------
-         10. CONTINUITÉ LORS DES ROTATIONS & INITIALISATION AU CHARGEMENT
-         ------------------------------------------------------------------------ */
-      function handleViewportOrOrientationChange() {
+
+    /* ------------------------------------------------------------------------
+     * 8. CONTINUITÉ LORS DES ROTATIONS & INITIALISATION AU CHARGEMENT
+     * ------------------------------------------------------------------------ */
+    
+	function handleViewportOrOrientationChange() {
         saveAppState(state);
         requestScreenWakeLock();
         if (state.isPlaying) {
-          ensureAudioContext();
+			ensureAudioContext();
         }
-      }
+    }
 
-      window.addEventListener('orientationchange', handleViewportOrOrientationChange, { passive: true });
-      window.addEventListener('resize', handleViewportOrOrientationChange, { passive: true });
-      window.addEventListener('beforeunload', () => {
+    window.addEventListener('orientationchange', handleViewportOrOrientationChange, { passive: true });
+    window.addEventListener('resize', handleViewportOrOrientationChange, { passive: true });
+    window.addEventListener('beforeunload', () => {
 		saveAppState(state);
-	  });
+	});
 
-	  window.addEventListener('pagehide', () => {
+	window.addEventListener('pagehide', () => {
 		saveAppState(state);
-	  });
+	});
 
-      if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
+    if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
         window.screen.orientation.addEventListener('change', handleViewportOrOrientationChange);
-      }
+    }
 
-      window.addEventListener('pageshow', (event) => {
+    window.addEventListener('pageshow', (event) => {
         if (event.persisted && state.isPlaying) {
-          ensureAudioContext();
-          requestScreenWakeLock();
+			ensureAudioContext();
+			requestScreenWakeLock();
         }
-      });
+    });
 
-      // Débloque immédiatement l'AudioContext au premier toucher si le navigateur l'a suspendu après un rechargement en rotation
-      window.addEventListener('pointerdown', () => {
+    // Débloque immédiatement l'AudioContext au premier toucher si le navigateur l'a suspendu après un rechargement en rotation
+    window.addEventListener('pointerdown', () => {
         if (state.isPlaying && audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume();
+			audioCtx.resume();
         }
-      }, { passive: true });
+    }, { passive: true });
 
-      function initApp() {
+    function initApp() {
         initDynamicPWAManifest();
         requestScreenWakeLock();
         loadAppState(state);
@@ -565,12 +574,13 @@ import { scheduleAudioClick } from './audio.js';
         renderPersoDrawer(handleCustomBeatClick);
         syncControlsWithState();
 
-        rafId = requestAnimationFrame(visualRenderLoop);
-      }
+        requestAnimationFrame(visualRenderLoop);
+    }
 
-      if (document.readyState === 'loading') {
+    if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initApp);
-      } else {
+    } else {
         initApp();
-      }
-    })();
+    }
+
+})();
