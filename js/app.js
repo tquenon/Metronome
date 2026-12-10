@@ -20,7 +20,8 @@ import {
     renderBeatDots,
     renderSubdivisionDots,
     syncControlsWithState,
-    renderPersoDrawer
+    renderPersoDrawer,
+    clearVisualDisplay
 } from './render.js';
 
 	/**
@@ -342,38 +343,6 @@ import {
       /* ------------------------------------------------------------------------
          8. DÉMARRAGE / ARRÊT DU MÉTRONOME
          ------------------------------------------------------------------------ */
-    
-	function clearVisualDisplay() {
-		dom.measureIndicator.textContent = 'MESURE #0';
-		dom.centralPadNumber.textContent = '1';
-
-		dom.centralPad.classList.remove(
-			'flash-red',
-			'flash-green',
-			'flash-mute'
-		);
-
-		dom.screenHalo.classList.remove(
-			'flash-red',
-			'flash-green'
-		);
-
-		const dots = dom.beatDotsContainer.children;
-
-		for (let i = 0; i < dots.length; i++) {
-			dots[i].classList.remove(
-				'active-red',
-				'active-green',
-				'active-mute'
-			);
-		}
-
-		const subDots = dom.subdivisionPill.children;
-
-		for (let i = 0; i < subDots.length; i++) {
-			subDots[i].classList.remove('active');
-		}
-	}
 	
 	function resetVisualState() {
 		if (flashTimeoutId) {
