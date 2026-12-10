@@ -23,7 +23,9 @@ import {
     renderPersoDrawer,
     clearVisualDisplay,
     renderActiveBeat,
-    renderActiveSubdivision
+    renderActiveSubdivision,
+    renderBeatFlash,
+    clearBeatFlash
 } from './render.js';
 
 	/**
@@ -277,42 +279,35 @@ import {
           saveAppState(state);
         }
 
+		// Actualise le compteur de mesure et met en évidence le temps actif.
         renderActiveBeat(measure, beatIndex, beatType);
-
+		
+		// Met en évidence la subdivision active.
         renderActiveSubdivision(subIndex, subdivisionCount);
 
-        // Si temps principal (subIndex === 0), déclenchement du flash Pad Central + Halo
         if (subIndex === 0) {
-          dom.centralPadNumber.textContent = String(beatIndex + 1);
+			// Déclencher l'animation visuelle
+			renderBeatFlash(beatIndex, beatType, state.haloOn);
 
-          // Nettoyage classes précédentes
-          dom.centralPad.classList.remove('flash-red', 'flash-green', 'flash-mute');
-          dom.screenHalo.classList.remove('flash-red', 'flash-green');
+			// Calculer la durée du flash
+			const beatDurationMs = (60 / state.bpm) * 1000;
 
-          // Force reflow pour redéclencher l'animation même à 260 BPM
-          void dom.centralPad.offsetWidth;
+			const flashDuration = Math.min(
+				160,
+				Math.max(65, beatDurationMs * 0.45)
+			);
 
-          if (beatType === 'accent') {
-            dom.centralPad.classList.add('flash-red');
-            if (state.haloOn) dom.screenHalo.classList.add('flash-red');
-          } else if (beatType === 'normal') {
-            dom.centralPad.classList.add('flash-green');
-            if (state.haloOn) dom.screenHalo.classList.add('flash-green');
-          } else {
-            dom.centralPad.classList.add('flash-mute');
-          }
+			// Annuler l'extinction précédente
+			if (flashTimeoutId) {
+				clearTimeout(flashTimeoutId);
+			}
 
-          // Durée proportionnelle au tempo (entre 75ms et 160ms) pour un clignotement net à 260 BPM
-          const beatDurationMs = (60 / state.bpm) * 1000;
-          const flashDuration = Math.min(160, Math.max(65, beatDurationMs * 0.45));
-
-          if (flashTimeoutId) clearTimeout(flashTimeoutId);
-          flashTimeoutId = setTimeout(() => {
-            dom.centralPad.classList.remove('flash-red', 'flash-green', 'flash-mute');
-            dom.screenHalo.classList.remove('flash-red', 'flash-green');
-          }, flashDuration);
-        }
-      }
+			// Programmer l'extinction du flash
+			flashTimeoutId = setTimeout(() => {
+				clearBeatFlash();
+			}, flashDuration);
+		}
+    }
 
       function visualRenderLoop() {
         if (state.isPlaying && audioCtx) {
