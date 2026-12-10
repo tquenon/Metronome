@@ -296,7 +296,7 @@ import { scheduleAudioClick } from './audio.js';
 		clearVisualDisplay();
 	}
 
-    function startMetronome(resumeFromSaved = false) {
+    function startMetronome() {
         ensureAudioContext();
         requestScreenWakeLock();
 
@@ -306,18 +306,15 @@ import { scheduleAudioClick } from './audio.js';
         }
 
         state.isPlaying = true;
-        if (resumeFromSaved) {
-			scheduleMeasure = state.measureNumber;
-			scheduleBeatIndex = state.currentBeatIndex;
-			scheduleSubIndex = 0;
-        } else {
-			scheduleMeasure = 0;
-			scheduleBeatIndex = 0;
-			scheduleSubIndex = 0;
-			state.measureNumber = 0;
-			state.currentBeatIndex = 0;
-			state.currentSubIndex = 0;
-        }
+        // Recommencer au premier temps
+		scheduleMeasure = 0;
+		scheduleBeatIndex = 0;
+		scheduleSubIndex = 0;
+
+		state.measureNumber = 0;
+		state.currentBeatIndex = 0;
+		state.currentSubIndex = 0;
+		
         visualQueue.length = 0;
 
         nextNoteTime = audioCtx.currentTime + 0.03;
