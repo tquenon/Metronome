@@ -21,7 +21,8 @@ import {
     renderSubdivisionDots,
     syncControlsWithState,
     renderPersoDrawer,
-    clearVisualDisplay
+    clearVisualDisplay,
+    renderActiveBeat
 } from './render.js';
 
 	/**
@@ -263,33 +264,6 @@ import {
          7. BOUCLE DE RENDU VISUEL SYNCHRONISÉE (REQUESTANIMATIONFRAME)
          ------------------------------------------------------------------------ */
     
-	function renderActiveBeat(measure, beatIndex, beatType) {
-		// Mise à jour du compteur de mesure
-		dom.measureIndicator.textContent = `MESURE #${measure}`;
-
-		// Mise à jour des pastilles de temps
-		const dots = dom.beatDotsContainer.children;
-
-		for (let i = 0; i < dots.length; i++) {
-			dots[i].classList.remove(
-				'active-red',
-				'active-green',
-				'active-mute'
-			);
-
-			if (i === beatIndex) {
-				if (beatType === 'accent') {
-					dots[i].classList.add('active-red');
-				} else if (beatType === 'normal') {
-					dots[i].classList.add('active-green');
-				} else {
-					dots[i].classList.add('active-mute');
-				}
-			}
-		}
-	}
-	
-	
 	function triggerVisualStep(event) {
         const { measure, beatIndex, beatType, subIndex, subdivisionCount } = event;
 
