@@ -125,3 +125,39 @@ export function renderPersoDrawer(onBeatClick) {
         dom.persoBeatsGrid.appendChild(pill);
     }
 }
+
+/**
+ * Remet les éléments visuels du métronome
+ * dans leur état initial.
+ */
+export function clearVisualDisplay() {
+    dom.measureIndicator.textContent = 'MESURE #0';
+    dom.centralPadNumber.textContent = '1';
+
+    dom.centralPad.classList.remove(
+        'flash-red',
+        'flash-green',
+        'flash-mute'
+    );
+
+    dom.screenHalo.classList.remove(
+        'flash-red',
+        'flash-green'
+    );
+
+    const dots = dom.beatDotsContainer.children;
+
+    for (let i = 0; i < dots.length; i++) {
+        dots[i].classList.remove(
+            'active-red',
+            'active-green',
+            'active-mute'
+        );
+    }
+
+    const subDots = dom.subdivisionPill.children;
+
+    for (let i = 0; i < subDots.length; i++) {
+        subDots[i].classList.remove('active');
+    }
+}
