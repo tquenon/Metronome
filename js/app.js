@@ -276,7 +276,6 @@ import {
         state.currentSubIndex = subIndex;
         if (subIndex === 0) {
           state.lastTickTimestamp = Date.now();
-          saveAppState(state);
         }
 
 		// Actualise le compteur de mesure et met en évidence le temps actif.
