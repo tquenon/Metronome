@@ -161,3 +161,31 @@ export function clearVisualDisplay() {
         subDots[i].classList.remove('active');
     }
 }
+
+/**
+ * Actualise le compteur de mesure
+ * et met en évidence le temps actif.
+ */
+export function renderActiveBeat(measure, beatIndex, beatType) {
+    dom.measureIndicator.textContent = `MESURE #${measure}`;
+
+    const dots = dom.beatDotsContainer.children;
+
+    for (let i = 0; i < dots.length; i++) {
+        dots[i].classList.remove(
+            'active-red',
+            'active-green',
+            'active-mute'
+        );
+
+        if (i === beatIndex) {
+            if (beatType === 'accent') {
+                dots[i].classList.add('active-red');
+            } else if (beatType === 'normal') {
+                dots[i].classList.add('active-green');
+            } else {
+                dots[i].classList.add('active-mute');
+            }
+        }
+    }
+}
