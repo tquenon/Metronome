@@ -16,6 +16,5 @@ export const state = {
     // Compteurs temps réel & horodatage pour continuité lors de rotation
     measureNumber: 0,
     currentBeatIndex: 0, // 0-indexed
-    currentSubIndex: 0,
-    lastTickTimestamp: 0
+    currentSubIndex: 0
 };
