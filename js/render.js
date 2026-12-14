@@ -6,7 +6,21 @@ export function renderBeatDots() {
     const pattern = getActivePattern(state);
 
     dom.beatDotsContainer.innerHTML = '';
-    dom.beatDotsContainer.classList.toggle('compact', pattern.length > 8);
+    const beatCount = pattern.length;
+
+	const columns = beatCount <= 8
+		? beatCount
+		: Math.ceil(beatCount / 2);
+
+	dom.beatDotsContainer.style.setProperty(
+		'--beat-columns',
+		String(columns)
+	);
+
+	dom.beatDotsContainer.classList.toggle(
+		'compact',
+		beatCount > 8
+	);
 
     pattern.forEach((type, idx) => {
         const dot = document.createElement('div');
