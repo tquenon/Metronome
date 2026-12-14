@@ -160,9 +160,6 @@
     .beat-dots-row {
 		display: grid;
 
-		grid-template-columns:
-			repeat(var(--beat-columns, 4), max-content);
-
 		grid-auto-rows: 34px;
 
 		align-content: center;
@@ -209,11 +206,6 @@
       height: 28px;
       font-size: 0.75rem;
     }
-	
-	/* Centrer la dernière ligne lorsqu'elle est incomplète */
-	.beat-dots-row.compact > .beat-dot:last-child:nth-child(odd) {
-		grid-column: auto;
-	}
 
     /* État par défaut du 1er temps / accentué au repos */
     .beat-dot.type-accent {
