@@ -135,7 +135,7 @@
        ZONE VISUELLE (MESURE, PASTILLES DE TEMPS, PAD CENTRAL, SUBDIVISIONS)
        ========================================================================== */
     #visual-stage {
-		flex: 0 0 42%;
+		flex: 0 0 auto;
 		min-height: 0;
 
 		display: flex;
