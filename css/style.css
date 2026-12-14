@@ -158,13 +158,11 @@
 
     /* Pastilles des temps */
     .beat-dots-row {
-		display: grid;
+		display: flex;
+		flex-direction: column;
 
-		grid-auto-rows: 34px;
-
-		align-content: center;
+		align-items: center;
 		justify-content: center;
-		justify-items: center;
 
 		gap: 8px;
 
@@ -172,6 +170,18 @@
 		min-height: 76px;
 
 		padding: 0 8px;
+	}
+	
+	.beat-dots-line {
+		display: flex;
+
+		align-items: center;
+		justify-content: center;
+
+		gap: 8px;
+
+		width: 100%;
+		min-height: 34px;
 	}
 
     .beat-dot {
