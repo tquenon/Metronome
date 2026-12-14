@@ -12,10 +12,8 @@ export function renderBeatDots() {
 		? beatCount
 		: Math.ceil(beatCount / 2);
 
-	dom.beatDotsContainer.style.setProperty(
-		'--beat-columns',
-		String(columns)
-	);
+	dom.beatDotsContainer.style.gridTemplateColumns =
+		`repeat(${columns}, max-content)`;
 
 	dom.beatDotsContainer.classList.toggle(
 		'compact',
