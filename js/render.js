@@ -22,7 +22,13 @@ export function renderBeatDots() {
 
     pattern.forEach((type, idx) => {
         const dot = document.createElement('div');
+		
         dot.className = `beat-dot type-${type}`;
+		
+		// Centrer la deuxième ligne si elle est incomplète
+		if (beatCount > 8 && beatCount % 2 !== 0 && idx >= columns) {
+			dot.style.transform = 'translateX(50%)';
+		}
 
         const numSpan = document.createElement('span');
         numSpan.textContent = String(idx + 1);
