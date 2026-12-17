@@ -115,10 +115,32 @@
 
         <!-- 6. Options Audio & Visuelles -->
         <div class="toggles-grid">
-          <button type="button" class="ctrl-btn toggle-btn active" id="toggle-bip" aria-pressed="true">Bip ON</button>
-          <button type="button" class="ctrl-btn toggle-btn active" id="toggle-croche" aria-pressed="true">Croche ON</button>
-          <button type="button" class="ctrl-btn toggle-btn active" id="toggle-halo" aria-pressed="true">Halo ON</button>
-        </div>
+
+			<button type="button"
+					class="ctrl-btn toggle-btn audio-toggle active"
+					id="toggle-bip"
+					aria-pressed="true">
+				<span class="toggle-icon" aria-hidden="true">🔊</span>
+				<span class="toggle-label">Temps ON</span>
+			</button>
+
+			<button type="button"
+					class="ctrl-btn toggle-btn audio-toggle active"
+					id="toggle-croche"
+					aria-pressed="true">
+				<span class="toggle-icon" aria-hidden="true">🔊</span>
+				<span class="toggle-label">Subdiv. ON</span>
+			</button>
+
+			<button type="button"
+					class="ctrl-btn toggle-btn halo-toggle active"
+					id="toggle-halo"
+					aria-pressed="true">
+				<span class="toggle-icon" aria-hidden="true">💡</span>
+				<span class="toggle-label">Halo ON</span>
+			</button>
+
+		</div>
       </section>
     </main>
   </div>
