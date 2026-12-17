@@ -78,7 +78,7 @@ export function loadAppState(state) {
                 );
         }
 
-        if ([1, 2, 4].includes(saved.subdivision)) {
+        if ([1, 2, 3, 4].includes(saved.subdivision)) {
             state.subdivision = saved.subdivision;
         }
 
