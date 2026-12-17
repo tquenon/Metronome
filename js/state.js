@@ -8,7 +8,7 @@ export const state = {
     presetBeats: 4,
     customBeatsCount: 6,
     customPattern: ['accent', 'normal', 'normal', 'accent', 'normal', 'normal'], // 'accent' | 'normal' | 'mute'
-    subdivision: 4, // 1 = Noires, 2 = Croches, 4 = Doubles
+    subdivision: 4, // 1 = Noires, 2 = Croches, 3 = Triolets, 4 = Doubles
     bipOn: true,
     crocheOn: true,
     haloOn: true,
