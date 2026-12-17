@@ -55,10 +55,12 @@ export function scheduleAudioClick(
         const gain = audioCtx.createGain();
 
         const isAndBeat =
-            (state.subdivision === 4 && subIndex === 2) ||
-            state.subdivision === 2;
+			(state.subdivision === 4 && subIndex === 2) ||
+			state.subdivision === 2;
 
-        const freq = isAndBeat ? 660 : 560;
+		const freq = state.subdivision === 3
+			? 660
+			: (isAndBeat ? 660 : 560);
 
         osc.type = 'sine';
 
