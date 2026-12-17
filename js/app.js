@@ -30,6 +30,11 @@ import {
 
 import { scheduleAudioClick } from './audio.js';
 
+import {
+    loadAudioFile,
+    getAudioInfo
+} from './player.js';
+
 /**
  * ==========================================================================
  * FLASHBEAT — MOTEUR AUDIO WEB AUDIO API & SYNCHRONISATION SCÉNIQUE
@@ -517,6 +522,47 @@ import { scheduleAudioClick } from './audio.js';
         }
         saveAppState(state);
     });
+	
+	// --------------------------------------------------
+	// IMPORT AUDIO
+	// --------------------------------------------------
+
+	const btnImportAudio =
+		document.getElementById('btn-import-audio');
+
+	const audioFileInput =
+		document.getElementById('audio-file-input');
+
+	btnImportAudio.addEventListener('click', () => {
+		audioFileInput.click();
+	});
+
+	audioFileInput.addEventListener('change', async () => {
+
+		const file = audioFileInput.files[0];
+
+		if (!file) return;
+
+		try {
+			const info = await loadAudioFile(file);
+
+			console.log('Fichier chargé :', info.name);
+			console.log('Durée :', info.duration);
+
+			btnImportAudio.title =
+				`Morceau chargé : ${info.name}`;
+
+		} catch (error) {
+
+			console.error(error);
+
+			alert(error.message);
+		}
+
+		// Autorise la sélection du même fichier.
+		audioFileInput.value = '';
+	});
+
 
 
     /* ------------------------------------------------------------------------
