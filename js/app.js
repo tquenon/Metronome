@@ -492,7 +492,8 @@ import { scheduleAudioClick } from './audio.js';
         state.bipOn = !state.bipOn;
         dom.toggleBip.classList.toggle('active', state.bipOn);
         dom.toggleBip.setAttribute('aria-pressed', String(state.bipOn));
-        dom.toggleBip.textContent = state.bipOn ? 'Bip ON' : 'Bip OFF';
+        dom.toggleBip.querySelector('.toggle-label').textContent = 
+			state.bipOn ? 'Temps ON' : 'Temps OFF';
         saveAppState(state);
     });
 
@@ -500,7 +501,8 @@ import { scheduleAudioClick } from './audio.js';
         state.crocheOn = !state.crocheOn;
         dom.toggleCroche.classList.toggle('active', state.crocheOn);
         dom.toggleCroche.setAttribute('aria-pressed', String(state.crocheOn));
-        dom.toggleCroche.textContent = state.crocheOn ? 'Croche ON' : 'Croche OFF';
+        dom.toggleCroche.querySelector('.toggle-label').textContent =
+			state.crocheOn ? 'Subdiv. ON' : 'Subdiv. OFF';
         saveAppState(state);
     });
 
@@ -508,7 +510,8 @@ import { scheduleAudioClick } from './audio.js';
         state.haloOn = !state.haloOn;
         dom.toggleHalo.classList.toggle('active', state.haloOn);
         dom.toggleHalo.setAttribute('aria-pressed', String(state.haloOn));
-        dom.toggleHalo.textContent = state.haloOn ? 'Halo ON' : 'Halo OFF';
+        dom.toggleHalo.querySelector('.toggle-label').textContent =
+			state.haloOn ? 'Halo ON' : 'Halo OFF';
         if (!state.haloOn) {
 			dom.screenHalo.classList.remove('flash-red', 'flash-green');
         }
