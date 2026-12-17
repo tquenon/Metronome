@@ -474,7 +474,7 @@ import { scheduleAudioClick } from './audio.js';
         }
     });
 
-    // Subdivisions (Noires = 1, Croches = 2, Doubles = 4)
+    // Subdivisions (Noires = 1, Croches = 2, Triolets = 3, Doubles = 4)
     dom.subButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
 			state.subdivision = Number(btn.dataset.sub);
