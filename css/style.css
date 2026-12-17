@@ -887,3 +887,47 @@
         min-height: 32px;
       }
     }
+	
+	/* ==================================================
+   COMMANDES AUDIO ET LUMIERE
+   ================================================== */
+
+	.toggles-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+	}
+
+	/* Bouton Halo sur toute la deuxième ligne */
+	#toggle-halo {
+		grid-column: 1 / -1;
+	}
+
+	/* Alignement des icônes et libellés */
+	.toggles-grid .toggle-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		min-width: 0;
+	}
+
+	.toggle-icon {
+		font-size: 1.1em;
+		line-height: 1;
+		flex-shrink: 0;
+	}
+
+	/* Audio : violet doux */
+	.toggles-grid .audio-toggle.active {
+		color: #C4B5FD;
+		border-color: #A78BFA;
+		background-color: #302444;
+	}
+
+	/* Halo : vert émeraude */
+	.toggles-grid .halo-toggle.active {
+		color: #00E676;
+		border-color: #00E676;
+		background-color: #10382C;
+	}
