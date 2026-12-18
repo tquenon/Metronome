@@ -30,6 +30,16 @@ import {
 
 import { scheduleAudioClick } from './audio.js';
 
+import {
+    loadAudioFile,
+    getAudioInfo,
+    hasAudioFile,
+    playAudio,
+    pauseAudio,
+    restartAudio,
+    onAudioEnded
+} from './player.js';
+
 /**
  * ==========================================================================
  * FLASHBEAT — MOTEUR AUDIO WEB AUDIO API & SYNCHRONISATION SCÉNIQUE
@@ -143,6 +153,7 @@ import { scheduleAudioClick } from './audio.js';
     let scheduleBeatIndex = 0;
     let scheduleSubIndex = 0;
     let scheduleMeasure = 0;
+	let isPaused = false;
 
     // File d'événements visuels synchronisés sur audioCtx.currentTime
     const visualQueue = [];
@@ -297,48 +308,75 @@ import { scheduleAudioClick } from './audio.js';
 	}
 
     function startMetronome() {
-        ensureAudioContext();
-        requestScreenWakeLock();
+		ensureAudioContext();
+		requestScreenWakeLock();
 
-        if (schedulerTimerId) {
+		if (schedulerTimerId) {
 			clearInterval(schedulerTimerId);
 			schedulerTimerId = null;
-        }
+		}
 
-        state.isPlaying = true;
-        // Recommencer au premier temps
-		scheduleMeasure = 0;
-		scheduleBeatIndex = 0;
-		scheduleSubIndex = 0;
+		state.isPlaying = true;
 
-		state.measureNumber = 0;
-		state.currentBeatIndex = 0;
-		state.currentSubIndex = 0;
-		
-        visualQueue.length = 0;
+		// Nouveau démarrage : repartir de zéro.
+		// Reprise : conserver les compteurs rythmiques.
+		if (!isPaused) {
+			scheduleMeasure = 0;
+			scheduleBeatIndex = 0;
+			scheduleSubIndex = 0;
 
-        nextNoteTime = audioCtx.currentTime + 0.03;
+			state.measureNumber = 0;
+			state.currentBeatIndex = 0;
+			state.currentSubIndex = 0;
+		}
 
-        dom.btnTogglePlay.textContent = 'ARRÊTER';
-        dom.btnTogglePlay.classList.add('playing');
+		visualQueue.length = 0;
 
-        saveAppState(state);
-        schedulerLoop();
-        schedulerTimerId = setInterval(schedulerLoop, LOOKAHEAD_MS);
-    }
+		nextNoteTime = audioCtx.currentTime + 0.03;
+
+		dom.btnTogglePlay.textContent = 'ARRÊTER';
+		dom.btnTogglePlay.classList.add('playing');
+
+		isPaused = false;
+
+		saveAppState(state);
+
+		schedulerLoop();
+
+		schedulerTimerId = setInterval(
+			schedulerLoop,
+			LOOKAHEAD_MS
+		);
+	}
 
     function stopMetronome() {
-        state.isPlaying = false;
-        if (schedulerTimerId) {
+		state.isPlaying = false;
+
+		if (schedulerTimerId) {
 			clearInterval(schedulerTimerId);
 			schedulerTimerId = null;
-        }
-        releaseScreenWakeLock();
-        dom.btnTogglePlay.textContent = 'DÉMARRER';
-        dom.btnTogglePlay.classList.remove('playing');
-        resetVisualState();
-        saveAppState(state);
-    }
+		}
+
+		releaseScreenWakeLock();
+
+		dom.btnTogglePlay.textContent = 'DÉMARRER';
+		dom.btnTogglePlay.classList.remove('playing');
+
+		// Conserver la position rythmique.
+		isPaused = true;
+
+		// Supprimer les animations en attente.
+		visualQueue.length = 0;
+
+		if (flashTimeoutId) {
+			clearTimeout(flashTimeoutId);
+			flashTimeoutId = null;
+		}
+
+		clearBeatFlash();
+
+		saveAppState(state);
+	}
 
 
     /* ------------------------------------------------------------------------
@@ -399,13 +437,35 @@ import { scheduleAudioClick } from './audio.js';
     });
 
     // Bouton Démarrer / Arrêter
-    dom.btnTogglePlay.addEventListener('click', () => {
-        if (state.isPlaying) {
+    dom.btnTogglePlay.addEventListener('click', async () => {
+
+		if (state.isPlaying) {
+
+			// Pause commune
+			pauseAudio();
 			stopMetronome();
-        } else {
-          startMetronome();
-        }
-    });
+
+		} else {
+
+			// Démarrer le morceau si présent.
+			if (hasAudioFile()) {
+				try {
+					await playAudio();
+				} catch (error) {
+					console.error(
+						'Impossible de démarrer le morceau :',
+						error
+					);
+
+					alert('Impossible de lire le morceau.');
+					return;
+				}
+			}
+
+			// Démarrer le métronome.
+			startMetronome();
+		}
+	});
 
     // Barre espace pour démarrer/arrêter facilement
     window.addEventListener('keydown', (e) => {
@@ -517,6 +577,80 @@ import { scheduleAudioClick } from './audio.js';
         }
         saveAppState(state);
     });
+	
+	const btnRestart =
+		document.getElementById('btn-restart');
+
+	btnRestart.addEventListener('click', () => {
+
+		if (state.isPlaying) {
+			pauseAudio();
+			stopMetronome();
+		}
+
+		restartAudio();
+
+		isPaused = false;
+
+		scheduleMeasure = 0;
+		scheduleBeatIndex = 0;
+		scheduleSubIndex = 0;
+
+		resetVisualState();
+	});
+	
+	
+	// --------------------------------------------------
+	// IMPORT AUDIO
+	// --------------------------------------------------
+
+	const btnImportAudio =
+		document.getElementById('btn-import-audio');
+
+	const audioFileInput =
+		document.getElementById('audio-file-input');
+
+	btnImportAudio.addEventListener('click', () => {
+		audioFileInput.click();
+	});
+
+	audioFileInput.addEventListener('change', async () => {
+
+		const file = audioFileInput.files[0];
+
+		if (!file) return;
+
+		try {
+			if (state.isPlaying) {
+				pauseAudio();
+				stopMetronome();
+			}
+
+			isPaused = false;
+			resetVisualState();
+			
+			btnRestart.hidden = true;
+			
+			const info = await loadAudioFile(file);
+			btnRestart.hidden = false;
+
+			console.log('Fichier chargé :', info.name);
+			console.log('Durée :', info.duration);
+
+			btnImportAudio.title =
+				`Morceau chargé : ${info.name}`;
+
+		} catch (error) {
+
+			console.error(error);
+
+			alert(error.message);
+		}
+
+		// Autorise la sélection du même fichier.
+		audioFileInput.value = '';
+	});
+
 
 
     /* ------------------------------------------------------------------------
@@ -568,6 +702,12 @@ import { scheduleAudioClick } from './audio.js';
         renderSubdivisionDots();
         renderPersoDrawer(handleCustomBeatClick);
         syncControlsWithState();
+
+		onAudioEnded(() => {
+			if (state.isPlaying) {
+				stopMetronome();
+			}
+		});
 
         requestAnimationFrame(visualRenderLoop);
     }
