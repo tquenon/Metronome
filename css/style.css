@@ -769,52 +769,52 @@
       color: var(--accent-green);
     }
 
-    /* ==========================================================================
-       RESPONSIVE & ROTATION D'ÉCRAN (MODE PAYSAGE / LANDSCAPE)
-       - 55% gauche : Zone visuelle (Mesure, pastilles, pad rond, subdivisions)
-       - 45% droite : Panneau de configuration dans le même ordre
-       ========================================================================== */
-    @media (orientation: landscape) and (min-width: 560px) {
-      #app {
+   /* ==========================================================================
+    RESPONSIVE & ROTATION D'ÉCRAN (MODE PAYSAGE / LANDSCAPE)
+    - 55% gauche : Zone visuelle (Mesure, pastilles, pad rond, subdivisions)
+    - 45% droite : Panneau de configuration dans le même ordre
+    ========================================================================== */
+@media (orientation: landscape) and (min-width: 560px) {
+    #app {
         max-width: 100%;
         padding: 6px 14px;
-      }
+    }
 
-      header {
+    header {
         padding: 2px 0 4px;
-      }
+    }
 
-      .logo {
+    .logo {
         font-size: 1.2rem;
-      }
+    }
 
-      main {
+    main {
         flex-direction: row;
         align-items: stretch;
         gap: 14px;
         padding-top: 6px;
-      }
+    }
 
-      /* 55% gauche attribués à la zone visuelle */
-      #visual-stage {
+    /* 55% gauche attribués à la zone visuelle */
+    #visual-stage {
         flex: 0 0 55%;
         width: 55%;
         height: 100%;
         justify-content: center;
         gap: clamp(6px, 2vh, 14px);
-      }
+    }
 
-      #central-pad {
+    #central-pad {
         width: clamp(120px, 44vh, 250px);
         height: clamp(120px, 44vh, 250px);
-      }
+    }
 
-      #central-pad-number {
+    #central-pad-number {
         font-size: clamp(3.2rem, 16vh, 6.2rem);
-      }
+    }
 
-      /* 45% droite attribués aux contrôles */
-      #controls-panel {
+    /* 45% droite attribués aux contrôles */
+    #controls-panel {
         flex: 1 1 45%;
         width: 45%;
         height: 100%;
@@ -823,111 +823,163 @@
         padding: 10px 12px;
         gap: 6px;
         border-radius: 18px;
-      }
+    }
 
-      .ctrl-btn {
+    .ctrl-btn {
         min-height: 36px;
         font-size: 0.8rem;
-      }
+    }
 
-      #bpm-input {
+    #bpm-input {
         font-size: 1.15rem;
-      }
+    }
 
-      .slider-container {
+    .slider-container {
         padding: 5px 10px;
-      }
+    }
 
-      #btn-toggle-play {
+    #btn-toggle-play {
         min-height: 40px;
         font-size: 0.9rem;
-      }
+    }
 
-      .sig-btn, #btn-perso, .sub-btn {
+    .sig-btn, #btn-perso, .sub-btn {
         min-height: 31px;
         font-size: 0.78rem;
-      }
+    }
 
-      .toggle-btn {
+    .toggle-btn {
         min-height: 33px;
         font-size: 0.74rem;
-      }
-
-      .section-title {
-        font-size: 0.62rem;
-      }
     }
 
-    /* Ajustement petits écrans portrait (hauteur < 680px) */
-    @media (orientation: portrait) and (max-height: 680px) {
-      header {
-        padding: 4px 0;
-      }
-      .logo {
+    .section-title {
+        font-size: 0.62rem;
+    }
+}
+
+/* Ajustement petits écrans portrait (hauteur < 680px) */
+@media (orientation: portrait) and (max-height: 680px) {
+    header {
+		padding: 4px 0;
+    }
+    .logo {
         font-size: 1.25rem;
-      }
-      #central-pad {
+    }
+    #central-pad {
         width: 125px;
         height: 125px;
-      }
-      #central-pad-number {
+    }
+    #central-pad-number {
         font-size: 3.4rem;
-      }
-      #controls-panel {
+    }
+    #controls-panel {
         padding: 9px;
         gap: 7px;
-      }
-      .ctrl-btn {
-        min-height: 38px;
-      }
-      #btn-toggle-play {
-        min-height: 42px;
-      }
-      .sig-btn, #btn-perso, .sub-btn, .toggle-btn {
-        min-height: 32px;
-      }
     }
+    .ctrl-btn {
+        min-height: 38px;
+    }
+    #btn-toggle-play {
+        min-height: 42px;
+    }
+    .sig-btn, #btn-perso, .sub-btn, .toggle-btn {
+        min-height: 32px;
+    }
+}
 	
-	/* ==================================================
+/* ==================================================
    COMMANDES AUDIO ET LUMIERE
    ================================================== */
 
-	.toggles-grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 8px;
-	}
+.toggles-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+}
 
-	/* Bouton Halo sur toute la deuxième ligne */
-	#toggle-halo {
-		grid-column: 1 / -1;
-	}
+/* Bouton Halo sur toute la deuxième ligne */
+#toggle-halo {
+	grid-column: 1 / -1;
+}
 
-	/* Alignement des icônes et libellés */
-	.toggles-grid .toggle-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 8px;
-		min-width: 0;
-	}
+/* Alignement des icônes et libellés */
+.toggles-grid .toggle-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-width: 0;
+}
 
-	.toggle-icon {
-		font-size: 1.1em;
-		line-height: 1;
-		flex-shrink: 0;
-	}
+.toggle-icon {
+	font-size: 1.1em;
+	line-height: 1;
+	flex-shrink: 0;
+}
 
-	/* Audio : violet doux */
-	.toggles-grid .audio-toggle.active {
-		color: #C4B5FD;
-		border-color: #A78BFA;
-		background-color: #302444;
-	}
+/* Audio : violet doux */
+.toggles-grid .audio-toggle.active {
+	color: #C4B5FD;
+	border-color: #A78BFA;
+	background-color: #302444;
+}
 
-	/* Halo : vert émeraude */
-	.toggles-grid .halo-toggle.active {
-		color: #00E676;
-		border-color: #00E676;
-		background-color: #10382C;
-	}
+/* Halo : vert émeraude */
+.toggles-grid .halo-toggle.active {
+	color: #00E676;
+	border-color: #00E676;
+	background-color: #10382C;
+}
+	
+/* ==================================================
+   IMPORT AUDIO
+   ================================================== */
+
+header {
+	position: relative;
+}
+
+#btn-import-audio {
+    position: absolute;
+    right: 4px;
+
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: var(--bg-card);
+
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+
+    color: var(--text-primary);
+
+    font-size: 1.3rem;
+
+    cursor: pointer;
+}
+
+#btn-import-audio:active {
+    background-color: var(--bg-card-hover);
+}
+
+#btn-restart {
+    width: 100%;
+    min-height: 36px;
+
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+
+    color: var(--text-secondary);
+
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+#btn-restart[hidden] {
+    display: none;
+}
